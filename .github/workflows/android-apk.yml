@@ -19,6 +19,11 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Set up Python 3.11 (for Chaquopy build)
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
     - name: Set up Gradle
       uses: gradle/actions/setup-gradle@v6
       with:
@@ -44,7 +49,7 @@ jobs:
     - name: Rename APK to Gooya.apk
       run: |
         cp android/app/build/outputs/apk/release/app-release.apk Gooya.apk
-
+        
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
