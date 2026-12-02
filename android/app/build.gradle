@@ -1,3 +1,4 @@
+
 plugins {
     id 'com.android.application'
 }
@@ -10,13 +11,12 @@ android {
         applicationId "app.gooya.tts"
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName "1.1.1"
+        versionCode 4
+        versionName "1.2.0"
         vectorDrawables.useSupportLibrary = true
     }
 
     signingConfigs {
-        // برای این‌که APK خروجی release هم مستقیماً قابل نصب باشد (بدون انتشار در استور)
         release {
             storeFile file("${System.properties['user.home']}/.android/debug.keystore")
             storePassword "android"
@@ -45,6 +45,5 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.coordinatorlayout:coordinatorlayout:1.2.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-    // استخراج متن PDF با جاوا (نسخهٔ اندرویدی Apache PDFBox، مجوز Apache-2.0)
     implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
 }
