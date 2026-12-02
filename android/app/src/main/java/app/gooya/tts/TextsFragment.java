@@ -131,7 +131,7 @@ public class TextsFragment extends Fragment {
             h.meta.setText(String.format(Locale.getDefault(), "%s واژه · %s", Segmenter.faNum(doc.wordCount),
                     DateFormat.getDateInstance(DateFormat.MEDIUM, new Locale("fa", "IR")).format(new Date(doc.updatedAt))));
             h.star.setText(doc.favorite ? "★" : "☆");
-            h.star.setTextColor(doc.favorite ? 0xFFF59E0B : 0xFF94A3B8);
+            h.star.setTextColor(doc.favorite ? 0xFFF59E0B : androidx.core.content.ContextCompat.getColor(h.star.getContext(), R.color.slate_400));
             h.star.setOnClickListener(v -> {
                 doc.favorite = !doc.favorite;
                 db.setFavorite(doc.id, doc.favorite);

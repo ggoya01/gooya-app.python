@@ -232,8 +232,13 @@
                     android:layout_width="68dp"
                     android:layout_height="68dp"
                     android:contentDescription="@string/play"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
                     app:cornerRadius="34dp"
-                    app:icon="@drawable/ic_play" />
+                    app:icon="@drawable/ic_play"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_stop"
@@ -243,8 +248,13 @@
                     android:layout_marginStart="8dp"
                     android:contentDescription="توقف"
                     app:backgroundTint="#33FFFFFF"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
                     app:cornerRadius="24dp"
                     app:icon="@drawable/ic_stop"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
                     app:iconTint="@color/white" />
 
                 <LinearLayout
@@ -292,8 +302,7 @@
                 android:id="@+id/progress"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-6dp"
-                android:layout_marginBottom="-10dp"
+                android:layout_marginTop="4dp"
                 android:contentDescription="پیمایش در متن؛ بکشید تا از هر بخش بخواند"
                 android:stepSize="1.0"
                 android:value="0.0"
@@ -302,8 +311,7 @@
                 app:haloColor="#3334D399"
                 app:labelBehavior="gone"
                 app:thumbColor="#34D399"
-                app:haloRadius="14dp"
-                app:thumbRadius="8dp"
+                app:thumbRadius="9dp"
                 app:trackColorActive="#34D399"
                 app:trackColorInactive="#33FFFFFF"
                 app:trackHeight="6dp" />

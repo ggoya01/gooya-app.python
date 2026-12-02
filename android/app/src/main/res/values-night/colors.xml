@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- پالت تاریک گویا: بنفش تیره (نه مشکی مطلق). رنگ‌هایی که اینجا نیستند در هر دو حالت یکسان‌اند:
+     white (متن روی رنگ‌های پررنگ)، emerald_600، rose_600، green_600، red_600، violet_600،
+     player_bg، گرادیان و پس‌زمینهٔ پخش‌کننده، ستارهٔ علاقه‌مندی -->
+<resources>
+    <color name="surface_white">#201C2A</color>
+    <color name="surface_lowest">#1B1724</color>
+    <color name="surface_low">#1F1B28</color>
+    <color name="surface_mid">#231F2E</color>
+    <color name="surface_high">#2A2636</color>
+    <color name="surface_highest">#37334A</color>
+    <color name="outline_color">#958FA6</color>
+    <color name="on_surface_variant_color">#CBC5D8</color>
+    <color name="on_surface_color">#E6E0EC</color>
+    <color name="tonal_container">#453D66</color>
+    <color name="on_tonal">#E9DFFF</color>
+    <color name="on_primary_container">#E0E7FF</color>
+    <color name="snackbar_bg">#3A3650</color>
+    <color name="snackbar_text">#F4EFF4</color>
+
+    <color name="slate_50">#15131A</color>
+    <color name="slate_100">#1F1C26</color>
+    <color name="slate_200">#39354A</color>
+    <color name="slate_400">#8D88A3</color>
+    <color name="slate_500">#A8A3BC</color>
+    <color name="slate_700">#D3CFE3</color>
+    <color name="slate_900">#EDEAF6</color>
+
+    <color name="indigo_600">#6A6FF5</color>
+    <color name="indigo_100">#2F2D5F</color>
+    <color name="indigo_900">#25225F</color>
+    <color name="emerald_100">#0E3B2C</color>
+    <color name="amber_100">#45381A</color>
+    <color name="amber_800">#FBBF24</color>
+    <color name="highlight">#3C3F88</color>
+    <bool name="light_nav_bar">false</bool>
+</resources>

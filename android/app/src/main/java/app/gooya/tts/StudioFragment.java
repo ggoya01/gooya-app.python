@@ -29,6 +29,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
@@ -86,6 +87,13 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
     private boolean keepProgress;
 
     private SpeechEngine engine;
+    // وضعیتی که هنگام تغییر تم نگه داشته می‌شود
+    private boolean themeSwitching;
+    private String keptText;
+    private int keptSelStart, keptSelEnd, keptScrollY;
+    private boolean keptDiacriticVisible;
+    private float keptProgressValue, keptProgressTo;
+    private List<String> keptUnknown;
     /** وارد کردن PDF؛ باید همین‌جا ساخته شود تا فایل‌انتخاب‌کن پیش از STARTED ثبت شود */
     private final PdfImportController pdfImport = new PdfImportController(this);
     private View pdfChipRoot, pdfGlow;
@@ -114,7 +122,8 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
         prefs = new Prefs(requireContext());
         db = DbHelper.get(requireContext());
         settings = prefs.loadSettings();
-        engine = new SpeechEngine(requireContext(), this);
+        // هنگام تغییر تم، موتور گفتار (و پخش در حال اجرا) زنده می‌ماند
+        if (engine == null) engine = new SpeechEngine(requireContext(), this);
 
         editText = v.findViewById(R.id.edit_text);
         stats = v.findViewById(R.id.stats);
@@ -147,7 +156,9 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
 
         // متن اولیه: آرگومان (از لیست متن‌ها/تاریخچه) یا پیش‌نویس
         Bundle args = getArguments();
-        if (args != null && args.containsKey(ARG_CONTENT)) {
+        if (keptText != null) {
+            editText.setText(keptText);
+        } else if (args != null && args.containsKey(ARG_CONTENT)) {
             editText.setText(args.getString(ARG_CONTENT, ""));
             title = args.getString(ARG_TITLE, "");
             sourceTextId = args.getLong(ARG_TEXT_ID, -1);
@@ -203,6 +214,7 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
         updateStats();
         updatePlayerHeader();
         applyStatusUi();
+        restoreAfterThemeSwitch(v);
     }
 
     @Override
@@ -219,10 +231,58 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
         stopPdfGlow();
         pdfChipRoot = null;
         pdfGlow = null;
-        if (engine != null) {
+        if (engine != null && !themeSwitching) {
             engine.release();
             engine = null;
         }
+        themeSwitching = false;
+    }
+
+    // ------------------------------------------------------------------ تغییر تم
+
+    /**
+     * پیش از ساخته شدن دوبارهٔ نما (برای رنگ‌های تم تازه) صدا زده می‌شود؛ متن، جای نشانگر، اسکرول،
+     * نوار اعراب، پیشرفت پخش و واژه‌های ناشناخته را نگه می‌دارد و موتور گفتار را زنده نگه می‌دارد.
+     */
+    public void prepareForThemeSwitch() {
+        if (getView() == null || editText == null) return;
+        themeSwitching = true;
+        keptText = text();
+        keptSelStart = editText.getSelectionStart();
+        keptSelEnd = editText.getSelectionEnd();
+        keptScrollY = getView() instanceof NestedScrollView ? ((NestedScrollView) getView()).getScrollY() : 0;
+        keptDiacriticVisible = diacriticScroll.getVisibility() == View.VISIBLE;
+        keptProgressValue = progress.getValue();
+        keptProgressTo = progress.getValueTo();
+        keptUnknown = new ArrayList<>();
+        for (int i = 0; i < unknownChips.getChildCount(); i++) {
+            View c = unknownChips.getChildAt(i);
+            if (c instanceof Chip) {
+                String label = String.valueOf(((Chip) c).getText());
+                keptUnknown.add(label.endsWith(" +") ? label.substring(0, label.length() - 2) : label);
+            }
+        }
+        if (prefs != null && settings != null) prefs.saveSettings(settings);
+    }
+
+    private void restoreAfterThemeSwitch(final View root) {
+        if (keptText == null) return;
+        int len = editText.length();
+        editText.setSelection(Math.min(Math.max(0, keptSelStart), len), Math.min(Math.max(0, keptSelEnd), len));
+        diacriticScroll.setVisibility(keptDiacriticVisible ? View.VISIBLE : View.GONE);
+        if (keptProgressTo > 0f) {
+            progress.setValueTo(keptProgressTo);
+            progress.setValue(Math.max(0f, Math.min(keptProgressValue, keptProgressTo)));
+        }
+        if (keptUnknown != null && !keptUnknown.isEmpty()) {
+            unknownBox.setVisibility(View.VISIBLE);
+            addUnknownChips(keptUnknown);
+        }
+        renderReader();
+        final int y = keptScrollY;
+        if (root instanceof NestedScrollView) root.post(() -> ((NestedScrollView) root).scrollTo(0, y));
+        keptText = null;
+        keptUnknown = null;
     }
 
     // ------------------------------------------------------------------ setup
@@ -235,7 +295,7 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
             chip.setText(p.label());
             chip.setCheckable(true);
             chip.setCheckedIconVisible(false);
-            chip.setChipBackgroundColor(ColorStateList.valueOf(p.id.equals(settings.personaId) ? 0xFFE0E7FF : 0xFFF1F5F9));
+            chip.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), p.id.equals(settings.personaId) ? R.color.indigo_100 : R.color.slate_100)));
             chip.setTag(p.id);
             chip.setChecked(p.id.equals(settings.personaId));
             personaChips.addView(chip);
@@ -247,7 +307,7 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
             settings.personaId = (String) chip.getTag();
             for (int i = 0; i < group.getChildCount(); i++) {
                 Chip c = (Chip) group.getChildAt(i);
-                c.setChipBackgroundColor(ColorStateList.valueOf(c.isChecked() ? 0xFFE0E7FF : 0xFFF1F5F9));
+                c.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), c.isChecked() ? R.color.indigo_100 : R.color.slate_100)));
             }
             prefs.saveSettings(settings);
             updatePlayerHeader();
@@ -561,12 +621,16 @@ public class StudioFragment extends Fragment implements SpeechEngine.Listener {
             return;
         }
         unknownBox.setVisibility(View.VISIBLE);
+        addUnknownChips(r.unknownWords);
+    }
+
+    private void addUnknownChips(Iterable<String> words) {
         int shown = 0;
-        for (final String w : r.unknownWords) {
+        for (final String w : words) {
             if (shown++ >= 14) break;
             Chip chip = new Chip(requireContext());
             chip.setText(w + " +");
-            chip.setChipBackgroundColor(ColorStateList.valueOf(0xFFFFFFFF));
+            chip.setChipBackgroundColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.surface_white)));
             chip.setOnClickListener(x -> DictionaryFragment.showEditDialog(requireContext(), db, -1, w, w, "", () -> {
                 unknownChips.removeView(chip);
                 if (unknownChips.getChildCount() == 0) unknownBox.setVisibility(View.GONE);

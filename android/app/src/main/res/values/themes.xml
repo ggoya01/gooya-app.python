@@ -1,19 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.Gooya" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.Gooya" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/indigo_600</item>
         <item name="colorOnPrimary">@color/white</item>
         <item name="colorPrimaryContainer">@color/indigo_100</item>
-        <item name="colorOnPrimaryContainer">@color/indigo_900</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
         <item name="colorSecondary">@color/violet_600</item>
         <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/tonal_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_tonal</item>
         <item name="colorTertiary">@color/emerald_600</item>
         <item name="colorOnTertiary">@color/white</item>
-        <item name="colorSurface">@color/white</item>
+        <item name="colorSurface">@color/surface_white</item>
+        <item name="colorOnSurface">@color/on_surface_color</item>
+        <item name="colorSurfaceVariant">@color/surface_highest</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant_color</item>
+        <item name="colorSurfaceContainerLowest">@color/surface_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/surface_low</item>
+        <item name="colorSurfaceContainer">@color/surface_mid</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_highest</item>
+        <item name="colorOutline">@color/outline_color</item>
+        <item name="colorOutlineVariant">@color/slate_200</item>
+        <item name="colorSurfaceInverse">@color/snackbar_bg</item>
+        <item name="colorOnSurfaceInverse">@color/snackbar_text</item>
         <item name="android:colorBackground">@color/slate_50</item>
+        <!-- نوار بالا همیشه بنفش تیره است؛ پس نمادهای نوار وضعیت در هر دو حالت روشن می‌مانند -->
         <item name="android:statusBarColor">@color/indigo_900</item>
-        <item name="android:navigationBarColor">@color/white</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/surface_white</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/light_nav_bar</item>
         <item name="android:fontFamily">@font/vazirmatn</item>
         <item name="fontFamily">@font/vazirmatn</item>
         <item name="android:textDirection">rtl</item>

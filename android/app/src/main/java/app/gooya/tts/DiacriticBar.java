@@ -1,7 +1,6 @@
 package app.gooya.tts;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -30,7 +29,7 @@ public final class DiacriticBar {
             MaterialButton b = new MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
             b.setText(key[1]);
             b.setTextSize(13f);
-            b.setTextColor(Color.parseColor("#4F46E5"));
+            b.setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.indigo_600));
             b.setInsetTop(0);
             b.setInsetBottom(0);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
