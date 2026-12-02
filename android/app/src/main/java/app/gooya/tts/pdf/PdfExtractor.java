@@ -6,7 +6,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+import com.chaquo.python.PyObject;
+import com.chaquo.python.Python;
+import com.chaquo.python.android.AndroidPlatform;
+
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -18,17 +22,16 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * اجرای استخراج متن PDF در پس‌زمینه (همه‌چیز جاوا).
- * منطق استخراج در PdfTextExtractor و ترتیب‌دهی متن فارسی در PdfTextOrder است؛ این کلاس فقط فایل را
- * آماده می‌کند، کار را در یک نخ پس‌زمینه اجرا می‌کند و نتیجه را (در نخ اصلی) گزارش می‌دهد.
+ * پل جاوا ↔ پایتون برای استخراج متن PDF.
+ * منطق استخراج در app/src/main/python/pdf_extract.py است؛ این کلاس فقط فایل را آماده می‌کند،
+ * در پس‌زمینه پایتون را صدا می‌زند و نتیجه را (در نخ اصلی) گزارش می‌دهد.
  * هیچ وابستگی‌ای به رابط کاربری ندارد.
  */
 public final class PdfExtractor {
 
     private static final String TAG = "PdfExtractor";
     private static final String DIR = "pdf_import";
-    private static final Object INIT_LOCK = new Object();
-    private static boolean initialized;
+    private static final Object PY_LOCK = new Object();
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "pdf-extract");
         t.setDaemon(true);
@@ -59,6 +62,17 @@ public final class PdfExtractor {
     public interface Listener {
         void onProgress(int done, int total);
         void onResult(Result result);
+    }
+
+    /** شیئی که پایتون پس از هر صفحه صدا می‌زند (باید public باشد تا Chaquopy بتواند به آن دسترسی پیدا کند) */
+    public static final class ProgressSink {
+        private final Job job;
+
+        ProgressSink(Job job) { this.job = job; }
+
+        public void onPage(int done, int total) {
+            job.postProgress(done, total);
+        }
     }
 
     public static final class Job implements Runnable {
@@ -112,7 +126,7 @@ public final class PdfExtractor {
                 if (!copyToFile(in)) {
                     result = new Result(Status.CANCELLED, null, 0, 0);
                 } else {
-                    result = runExtraction(in, out);
+                    result = runPython(in, out);
                 }
             } catch (OutOfMemoryError e) {
                 Log.e(TAG, "out of memory", e);
@@ -145,33 +159,28 @@ public final class PdfExtractor {
             return !cancelFlag.get();
         }
 
-        private Result runExtraction(File in, File out) {
-            synchronized (INIT_LOCK) {
-                if (!initialized) {
-                    PDFBoxResourceLoader.init(context); // بارگذاری منابع PDFBox (فهرست نام‌ها، CMapها)
-                    initialized = true;
-                }
+        private Result runPython(File in, File out) throws Exception {
+            synchronized (PY_LOCK) {
+                if (!Python.isStarted()) Python.start(new AndroidPlatform(context));
             }
-            PdfTextExtractor.Result r = PdfTextExtractor.extract(in, out, cancelFlag, new PdfTextExtractor.Progress() {
-                @Override
-                public void onPage(int done, int total) {
-                    postProgress(done, total);
-                }
-            });
-            if (r.status != PdfTextExtractor.Status.OK) {
-                Log.w(TAG, "extract status=" + r.status + " pages=" + r.pages + " msg=" + r.message);
-            }
+            PyObject module = Python.getInstance().getModule("pdf_extract");
+            PyObject raw = module.callAttr("extract_to_file", in.getAbsolutePath(), out.getAbsolutePath(),
+                    cancelFlag, new ProgressSink(this));
+            JSONObject json = new JSONObject(raw.toString());
+            int pages = json.optInt("pages");
+            int words = json.optInt("words");
             Status status;
-            switch (r.status) {
-                case OK: status = Status.OK; break;
-                case CANCELLED: status = Status.CANCELLED; break;
-                case ENCRYPTED: status = Status.ENCRYPTED; break;
-                case NO_TEXT: status = Status.NO_TEXT; break;
-                case CORRUPT: status = Status.CORRUPT; break;
-                case MEMORY: status = Status.MEMORY; break;
+            switch (json.optString("status")) {
+                case "ok": status = Status.OK; break;
+                case "cancelled": status = Status.CANCELLED; break;
+                case "encrypted": status = Status.ENCRYPTED; break;
+                case "no_text": status = Status.NO_TEXT; break;
+                case "corrupt": status = Status.CORRUPT; break;
+                case "memory": status = Status.MEMORY; break;
                 default: status = Status.ERROR;
             }
-            return new Result(status, status == Status.OK ? out : null, r.pages, r.words);
+            if (status != Status.OK) Log.w(TAG, "python status=" + json.optString("status") + " msg=" + json.optString("message"));
+            return new Result(status, status == Status.OK ? out : null, pages, words);
         }
     }
 
