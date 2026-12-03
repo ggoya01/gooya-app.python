@@ -1,7 +1,12 @@
-
 plugins {
     id 'com.android.application'
 }
+
+def releaseKeystoreFile = rootProject.file("app/release.keystore")
+def hasReleaseSigning = releaseKeystoreFile.exists() &&
+        System.getenv("KEYSTORE_PASSWORD") != null &&
+        System.getenv("KEY_ALIAS") != null &&
+        System.getenv("KEY_PASSWORD") != null
 
 android {
     namespace 'app.gooya.tts'
@@ -18,10 +23,17 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("${System.properties['user.home']}/.android/debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            if (hasReleaseSigning) {
+                storeFile releaseKeystoreFile
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            } else {
+                storeFile file("${System.properties['user.home']}/.android/debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
         }
     }
 
